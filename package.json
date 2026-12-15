@@ -1,0 +1,102 @@
+{
+  "name": "dreamer-v1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "exports": "./src/index.js",
+  "scripts": {
+    "desktop": "npm run ensure:electron && electron .",
+    "dev": "npm run ensure:electron && electron .",
+    "benchmark:living-light": "node scripts/benchmark-living-light.mjs",
+    "benchmark:desktop-shell": "node scripts/benchmark-desktop-shell.mjs",
+    "pack": "npm run ensure:electron && electron-builder --dir",
+    "dist": "npm run ensure:electron && electron-builder",
+    "ensure:electron": "node scripts/ensure-electron-binary.mjs",
+    "generate:identity": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/generate-brand-lockups.ps1",
+    "test:identity": "node scripts/identity-distribution-acceptance.mjs",
+    "test:launcher-readiness": "node scripts/launcher-readiness-regression.cjs",
+    "test:security": "node scripts/security-regression.mjs",
+    "test:process-security": "node scripts/security-process-acceptance.mjs",
+    "test:package-security": "node scripts/package-security-acceptance.mjs",
+    "test:prepare-packages": "npm run pack && node scripts/prepare-security-control.mjs",
+    "test:acceptance": "node scripts/run-acceptance.mjs --group=comprehensive",
+    "test:acceptance:quick": "node scripts/run-acceptance.mjs --group=quick",
+    "test:acceptance:extended": "node scripts/run-acceptance.mjs --group=extended",
+    "security:checksums": "node scripts/security-integrity-evidence.mjs",
+    "test:sonic": "node scripts/sonic-identity-acceptance.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "^26.0.12",
+    "resedit": "1.7.2"
+  },
+  "overrides": {
+    "@electron/asar": "4.3.4",
+    "glob": "14.0.9",
+    "minimatch": "11.0.13",
+    "tar": "8.1.8",
+    "temp": {
+      "rimraf": "6.0.1"
+    }
+  },
+  "build": {
+    "appId": "com.dreamer.desktop",
+    "productName": "Dreamer",
+    "electronDist": "node_modules/electron/dist",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "loadBrowserProcessSpecificV8Snapshot": false,
+      "grantFileProtocolExtraPrivileges": true
+    },
+    "afterPack": "scripts/brand-windows-executable.cjs",
+    "files": [
+      "desktop/**/*",
+      "assets/agents/**/*",
+      "assets/identity/**/*",
+      "assets/sounds/**/*",
+      "assets/fonts/**/*",
+      "src/**/*",
+      "docs/dreamer-launcher-spec-v1.md",
+      "!src/gallery.js",
+      "!src/gallery.css",
+      "!desktop/performance-harness.html",
+      "!desktop/performance-harness.js",
+      "!desktop/performance-preload.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/identity/dreamer.ico",
+        "to": "dreamer.ico"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "executableName": "Dreamer",
+      "icon": "assets/identity/dreamer.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Dreamer-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "allowScripts": {
+    "electron@45.7.0": true
+  }
+}

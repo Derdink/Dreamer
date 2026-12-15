@@ -1,0 +1,51 @@
+{
+  "symbol": "01B Shift",
+  "viewBox": [
+    0,
+    0,
+    64,
+    64
+  ],
+  "centres": [
+    [
+      17,
+      13
+    ],
+    [
+      38,
+      13
+    ],
+    [
+      27.5,
+      32
+    ],
+    [
+      48.5,
+      32
+    ],
+    [
+      38,
+      51
+    ]
+  ],
+  "radius": 9.2,
+  "icon": "I01 Void",
+  "iconViewBox": [
+    0,
+    0,
+    100,
+    100
+  ],
+  "iconBackground": "#151515",
+  "iconForeground": "#f2f1ef",
+  "iconBorder": "#383838",
+  "iconTransform": "translate(12 12) scale(1.18)",
+  "wordmark": {
+    "text": "Dreamer",
+    "family": "Syne",
+    "weight": 500,
+    "source": "existing bundled application font"
+  },
+  "technicalFont": "Space Mono",
+  "intro": "Resonance V6"
+}

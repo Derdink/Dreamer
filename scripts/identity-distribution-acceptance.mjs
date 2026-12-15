@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { resonanceField } from '../src/resonance-v6.js';
+
+const require=createRequire(import.meta.url),pkg=require('../package.json'),lock=require('../package-lock.json');
+const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
+let checks=0;const ok=(condition,message)=>{assert.ok(condition,message);checks++};
+ok(pkg.version==='1.0.0'&&lock.packages[''].version==='1.0.0','V1 semantic version is consistent in package and lockfile');
+ok(pkg.build.appId==='com.dreamer.desktop','Stable application ID is preserved');
+ok(pkg.build.electronDist==='node_modules/electron/dist','Windows packaging reuses the locked local Electron distribution offline');
+ok(pkg.build.afterPack==='scripts/brand-windows-executable.cjs'&&pkg.devDependencies.resedit==='1.7.2','Windows executable resources are branded by the pinned local resource editor');
+ok(pkg.build.win.icon==='assets/identity/dreamer.ico'&&pkg.build.win.executableName==='Dreamer','Windows executable and icon are branded');
+ok(pkg.build.extraResources.some(resource=>resource.from==='assets/identity/dreamer.ico'&&resource.to==='dreamer.ico'),'Packaged app contains the approved I01 Void shortcut icon resource');
+ok(pkg.build.nsis.perMachine===false&&pkg.build.nsis.deleteAppDataOnUninstall===false,'Installer is per-user and preserves data on uninstall');
+ok(pkg.build.files.includes('assets/identity/**/*')&&pkg.build.files.includes('assets/fonts/**/*'),'Identity assets and offline fonts are bundled');
+const ico=fs.readFileSync(new URL('../assets/identity/dreamer.ico',import.meta.url));
+ok(ico.readUInt16LE(0)===0&&ico.readUInt16LE(2)===1,'ICO header is valid');
+const count=ico.readUInt16LE(4),sizes=[];for(let i=0;i<count;i++){const o=6+i*16;sizes.push(ico[o]||256)}
+ok([16,24,32,48,64,128,256].every(size=>sizes.includes(size)),'ICO contains all seven requested native sizes');
+const brandHook=read('../scripts/brand-windows-executable.cjs');
+ok(brandHook.includes('ProductName: \'Dreamer\'')&&brandHook.includes("removeStringValue(language, 'CompanyName')")&&!brandHook.includes('CompanyName: \'Dreamer\''),'Executable metadata uses Dreamer product identity without inventing a publisher');
+const lockupGenerator=read('../scripts/generate-brand-lockups.ps1');
+ok(lockupGenerator.includes('$x+$bounds.Width+12')&&!lockupGenerator.includes('$x+$bounds.Right'),'Horizontal outlined lockup reserves the full measured word width and optical end space');
+for(const theme of ['dark','light'])for(const layout of ['horizontal','stacked']){
+ const svg=read(`../assets/identity/lockups/dreamer-${layout}-${theme}.svg`);
+ ok(svg.includes('<path')&&!/<text\b|font-family/.test(svg),'Outlined '+layout+' lockup exists for '+theme+' theme');
+ ok((svg.match(/<circle\b/g)||[]).length===5,'01B five-dot symbol appears in '+layout+' '+theme+' lockup');
+}
+const iconSvg=read('../assets/identity/dreamer-icon-void.svg');
+ok(iconSvg.includes('fill="#151515"')&&iconSvg.includes('stroke="#383838"'),'I01 Void uses the approved flat tile and border');
+const html=read('../desktop/index.html');
+ok(!html.includes('✧')&&!html.includes('★')&&html.includes('id="resonance-startup"'),'Shell and onboarding use the 01B mark and startup identity surface');
+ok((html.match(/<circle/g)||[]).length>=10,'Title bar and onboarding contain approved 01B geometry');
+const main=read('../desktop/main.cjs'),global=read('../desktop/global-settings.js'),engine=read('../src/engine.js'),resonance=read('../src/resonance-v6.js');
+const shortcut=read('../scripts/Create-DreamerShortcut.ps1');
+ok(shortcut.includes('$shortcut.TargetPath = $exe')&&shortcut.includes('$shortcut.WorkingDirectory = $workingDirectory')&&shortcut.includes("$shortcut.Arguments = ''"),'Windows shortcut directly opens the packaged app with a stable working directory and no terminal wrapper');
+ok(shortcut.includes("$shortcut.IconLocation = \"$icon,0\"")&&shortcut.includes('SupportsShouldProcess'),'Shortcut repair uses the packaged icon and supports a non-writing WhatIf preview');
+ok(main.includes("path.join(process.env.LOCALAPPDATA || path.dirname(app.getPath('userData')), 'Dreamer', 'Dreamer V1')"),'Existing LocalAppData data root is unchanged');
+ok(main.includes("app:license")&&main.includes("app.getVersion()"),'About exposes installed runtime metadata and bundled licences');
+ok(main.includes("state:'unavailable'")&&main.includes('No approved HTTPS release feed'),'Update state does not claim a check without a feed');
+ok(global.includes('Download update')&&global.includes('Install and restart')&&global.includes('disabled'),'Update install actions remain unavailable until trusted infrastructure exists');
+ok(global.includes('updateFixture')&&global.includes('dreamer.development'),'Local update UI fixtures are gated to development');
+ok(engine.includes('this.resonanceV6.draw')&&engine.includes('this.wake()'),'Resonance uses the shared renderer scheduler');
+ok(!resonance.includes('requestAnimationFrame')&&!resonance.includes('getContext('),'Resonance adds no separate render loop or canvas context');
+const points=resonanceField();let seeds=0;for(let i=2;i<points.length;i+=14)if(points[i]>.5)seeds++;
+ok(points.length/14===6822&&seeds===5,'V6 field preserves 6,822 points and five lattice nuclei');
+ok(resonance.includes('680.*')&&resonance.includes('590.*')&&resonance.includes('1.75,2.32')&&resonance.includes('state.elapsed-1.4')&&resonance.includes('.54'),'V6 pressure, echo, decay and wordmark timing equations are represented');
+ok(resonance.includes('root.dataset.theme')&&resonance.includes('engine.reducedMotion.matches'),'V6 adapts to theme and reduced motion');
+const clearance=read('../src/identity-clearance.js');
+ok(clearance.includes("['.mark', '.name', '.kind']")&&clearance.includes('getBoundingClientRect()'),'Dynamic card clearance measures actual logo, name and tagline bounds');
+ok(clearance.includes('center:')&&clearance.includes('half:')&&clearance.includes('dirtyScenes'),'Clearance bounds are normalized and cached per changed card');
+ok(clearance.includes('identityResize')&&clearance.includes('surfaceResize'),'Clearance invalidation observes identity and layout changes');
+ok(read('../BRAND.md').includes('01B Shift'),'Root brand specification is present for future agents');
+console.log(`Identity/distribution static acceptance: ${checks}/${checks} passed.`);
+console.log(`ICO sizes: ${sizes.join(', ')}; V6 field: ${points.length/14}; nuclei: ${seeds}; signed/update feed: not configured.`);

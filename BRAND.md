@@ -1,0 +1,15 @@
+# Dreamer / Brand specification
+
+## Identity
+01B Shift: 64×64 viewBox; five equal circles radius 9.2; centres (17,13), (38,13), (27.5,32), (48.5,32), (38,51). Exact shape, arrangement and spacing are approved. Do not rotate, recolour arbitrarily, reconnect or replace with star. Optical placement may be adjusted by translating the entire mark, never by altering the circle geometry. Preserve generous clear space; suggested minimum clear space one dot diameter outside the painted bounds in display compositions. At 14px use the standalone symbol, test contrast and actual rasterisation, no effects. The mark must remain legible at Windows icon sizes; pixel-specific treatment if needed must preserve five dots and be reviewed rather than silently redesigning.
+
+Wordmark: Dreamer, exact app-bundled Syne Medium (500); final kerning and spacing optical, not earlier W01 custom paths or an arbitrary substitute. Space Mono for technical metadata. Horizontal, stacked, standalone, dark and light versions. All display assets should use offline local fonts or outlined wordmark paths. Final size/spacing should be assessed against actual bundled font. Keep no added slogan in startup.
+
+I01 Void: approved flat dark rounded-square icon from supplied SVG, #151515 tile, #383838 subtle border, #F2F1EF mark. No gradients, glows or ornamental effects. Use the supplied ICO and test native Windows rendering. Preserve transparent outside corners.
+
+Primary brand is monochrome: use existing application theme tokens, not a new palette. Approved prototype dark #101012, light #EAE9E5, dark-foreground #F2F1EF, light-foreground #151515. Violet represents transient energy (#B49AF2 dark and #7052B8 light in V6); preserve individual Dreams' own brand colours. Living Lights and Living Atmosphere are the generative image language. Keep assets visually consistent with the product. No generic AI sparkles, faux-futuristic lettering, or gratuitous UI changes.
+
+Voice: imagination becoming tangible. Use established terminology Dream, Discovery, Incubation, Birth. Suggested brand statement 'Give imagination form.' (exploratory copy, not required in app). Avoid unnecessary promotional or technical filler.
+
+## Motion
+Resonance V6 is approved as startup. 2.45s design reference, 1100×620 logical canvas, mark centre (550,264), scale 2.25, wordmark baseline around y406, Syne 500 68px. Exact timing and equations in src/resonance-v6.js. Field: 6,822 points after edge culling; exactly five native lattice points are the logo nuclei. Awaken (0–.24s), gather (.20–.88s), compress (~.88s), ignition .96s, rebound (~1.055s), coordinated five-source outgoing and secondary pressure waves, decay (1.75–2.32s), restrained wordmark reveal (1.40–1.94s), static final identity (2.40s+). Final mark monochrome. Motion must follow actual readiness, not a mandatory delay. Use original reference as visual truth, adapt to actual viewport and bundled fonts without changing the choreography. No artificial loading bar or tagline. Reduced motion: static mark or direct transition. Never run continuously after intro.

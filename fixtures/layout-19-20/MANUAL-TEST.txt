@@ -1,0 +1,5 @@
+Dreamer 19-to-20 isolated layout fixture
+Run from the repository root in PowerShell:
+  .\node_modules\electron\dist\electron.exe . --user-data-dir="$PWD\fixtures\layout-19-20\profile"
+Start with 19 fixture cards. Verify diamond centring. Use Add folder and select fixtures\layout-19-20\projects\fixture-app-20 to add card 20 and verify grid. Remove Fixture App 20 in Dreamer to verify return to diamond. Repeat in both themes using Settings.
+Close Dreamer, then remove only the disposable `fixtures\layout-19-20` directory if desired. This profile and its synthetic project folders are isolated from your normal profile.
